@@ -1,0 +1,76 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['auction-backend/**']
+  pull_request:
+    branches: [main]
+    paths: ['auction-backend/**']
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  SOLUTION_PATH: 'auction-backend/Auction.sln'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION_PATH }} --no-restore -c Release
+
+      - name: Run Unit Tests
+        run: dotnet test ${{ env.SOLUTION_PATH }} --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
+
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage/**/coverage.cobertura.xml
+          flags: backend
+          fail_ci_if_error: false
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Run SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=auction-backend
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.host.url=https://sonarcloud.io
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [build, static-analysis]
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build Docker Image
+        run: |
+          docker build -t auction-api:${{ github.sha }} -f auction-backend/docker/Dockerfile auction-backend
+      - name: Push to Registry
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo ${{ secrets.ACR_PASSWORD }} | docker login ${{ secrets.ACR_LOGIN_SERVER }} -u ${{ secrets.ACR_USERNAME }} --password-stdin
+          docker tag auction-api:${{ github.sha }} ${{ secrets.ACR_LOGIN_SERVER }}/auction-api:${{ github.sha }}
+          docker push ${{ secrets.ACR_LOGIN_SERVER }}/auction-api:${{ github.sha }}

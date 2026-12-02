@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "SUPABASE_URL": "https://your-project.supabase.co",
+    "SUPABASE_ANON_KEY": "your-anon-key",
+    "SUPABASE_CONNECTION_STRING": "Host=localhost;Port=5432;Database=auction;Username=auction;Password=auction",
+    "REDIS_CONNECTION": "localhost:6379",
+    "SIGNALR_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "JWT_ISSUER": "https://your-project.supabase.co/auth/v1",
+    "JWT_AUDIENCE": "authenticated",
+    "CORS_ALLOWED_ORIGINS": "http://localhost:4200"
+  }
+}
