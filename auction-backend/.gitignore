@@ -1,0 +1,30 @@
+# Build outputs
+bin/
+obj/
+
+# VS
+.vs/
+*.user
+*.suo
+
+# NuGet
+packages/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test results
+TestResults/
+*.trx
+
+# Local settings
+local.settings.json

@@ -1,0 +1,38 @@
+# Build outputs
+auction-backend/bin/
+auction-backend/obj/
+auction-frontend/dist/
+auction-frontend/node_modules/
+
+# VS
+.vs/
+*.user
+*.suo
+
+# NuGet
+packages/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test results
+TestResults/
+*.trx
+
+# Local settings
+auction-backend/src/Auction.Api/local.settings.json
+auction-frontend/src/environments/environment.local.ts
+
+# Environment
+.env
+.env.local
+.env.*.local
